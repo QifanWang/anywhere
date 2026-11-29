@@ -69,7 +69,7 @@ fi
 echo
 echo "==> yazi 插件"
 if [ -e "$CONFIG_HOME/yazi" ]; then
-  for plug in git.yazi vcs-files.yazi; do
+  for plug in git.yazi vcs-files.yazi osc52.yazi; do
     p="$CONFIG_HOME/yazi/plugins/$plug"
     if [ -e "$p" ]; then pass "$plug" "$p"; else fail "$plug" "缺失: $p"; fi
   done

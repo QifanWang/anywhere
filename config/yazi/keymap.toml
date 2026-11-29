@@ -67,3 +67,19 @@ desc = "lazygit（暂存区 / 提交 / diff / stash）"
 on   = [ "g", "v" ]
 run  = "plugin vcs-files"
 desc = "列出 Git 变更文件（vcs:// 虚拟视图）"
+
+# --- 剪贴板（OSC 52，补 SSH 远程场景缺口）---
+# 5. c 复制路径到系统剪贴板：SSH 到无 GUI 服务器时没有本地剪贴板工具（xclip / wl-copy），
+#    内建 yank 只进 yazi 内部剪贴板，落不到本机系统剪贴板。osc52.yazi 插件（plugins/ 已入库）
+#    把选中/悬停文件的路径经 OSC 52 序列交给外层终端写入本机剪贴板。
+#    实测 tmux 2.7 不转发 pane 发出的 OSC 52（set-clipboard on 也只存 buffer），插件在
+#    tmux 内改为枚举 session client 的 tty 直写序列绕过 tmux（与 helix clip-provider.sh
+#    同策略）；非 tmux 直接写 stdout。外层终端须支持 OSC 52（VSCode 终端 1.79+ /
+#    Windows Terminal ≥1.18 / iTerm2 / kitty；macOS 自带 Terminal.app 不支持）。
+#    仅 Unix：win11 未实测（rmux 行为未知，且 win11 本地场景走内建剪贴板）。
+
+[[mgr.prepend_keymap]]
+on   = [ "c" ]
+run  = "plugin osc52"
+desc = "复制路径到系统剪贴板（OSC 52）"
+for  = "unix"
