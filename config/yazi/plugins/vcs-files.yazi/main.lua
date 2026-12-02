@@ -65,10 +65,6 @@ local function read_dir(job)
 end
 
 local function entry()
-	if not vf then
-		return ya.async(function() require(".old"):entry() end) -- TODO: remove
-	end
-
 	vf.vcs = {
 		default = { kind = "view", run = "vcs-files" },
 	}

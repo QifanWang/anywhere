@@ -193,3 +193,10 @@ Copy-Item "$repo\config\shell\profile.ps1"      "$HOME\.config\shell\profile.ps1
 14. **`g f` / `g i` / `g v` 在 win11 无反应**：确认 `keymap.toml` 中三条已去掉 `for = "unix"`（bootstrap 链接整个 `config/yazi/`，改后需重跑一次；已在 yazi 中则重开）。`g i` 需 lazygit 在 PATH，`g f` 需 fd，`g v` 需 git + `plugins/vcs-files.yazi`。`g i` 若报 shell 相关错误，把 `run` 改为 `shell --block cmd /c lazygit` 重试。
 15. **rmux 多 panel 无法滚轮 / 上下键滚动**：本仓库 `rmux.conf` 已默认 `mouse on`，确认运行中的 server 已加载配置（`rmux show-options -g mouse` 应为 `on`；刚改配置可用 `C-b r` 重载）。滚轮需在目标面板上操作；键盘滚动须按 `C-b PPage` 或 `C-b [` 进入复制模式后用 `↑/↓`/`j/k`/`PgUp/PgDn`，普通模式的裸 `↑/↓` 是 shell 命令历史、`C-b ↑/↓` 是切换面板。若想恢复终端原生双击选词，按 `C-b T` 关掉鼠标（再按一次切回）。
 16. **按 `y` 进入 yazi 总是固定目录、不是当前 `cd` 的目录**：PowerShell 的 `cd` 不改进程原生 cwd，原生 yazi 继承的是 shell 启动目录。`profile.ps1` 的 `y` / `yg` wrapper 已把当前 PS location 作为 ENTRY 显式传给 yazi；若仍复现，确认已重开终端加载最新 profile，或检查是否用了不带修复的旧配置。详见 `cheatsheet/powershell.md`。
+
+## 原始档案：install.md §8.5 跨平台备注（Windows 相关）
+
+> 以下为外层 `install.md` 的原始档案/历史记录，命令按原文保留；当前 Windows 11 安装、配置与验证以上文 §3 的 winget 脚本流程为准，`scoop` 写法不代表当前推荐操作。
+
+- Windows：`scoop install lazygit fzf helix`；tmux 无（用 Windows Terminal 多 pane）
+- 插件（git.yazi / vcs-files.yazi）与全部 TOML 配置跨平台零改动

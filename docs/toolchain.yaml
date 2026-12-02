@@ -76,3 +76,21 @@ functions:
     win11: oh-my-posh（anywhere.omp.json）
     linux: 未配置
     note: 主题与 yazi 同为 Catppuccin 风格；需 Nerd Font；一份主题可用于 bash / zsh / PowerShell
+
+# 原始档案：外层 README.md 维护约定（历史记录，不替代当前脚本/文档）
+# - 新增内容优先写 cheat-sheet（高频）或 guide（低频、需解释）；配置只放模板，不写死绝对路径以外的机器特定值。
+# - `~/.config/yazi/` 是实际生效目录，本目录 `config/yazi/` 是模板副本，**改动后请同步两边**（用 `diff` 核对）。
+# - 升级任一工具后，同步更新本表、`install.md` 的版本档案、以及 cheat-sheet 中受影响的命令。
+# - 不在此目录存放 token、密钥或个人数据。
+#
+# 原始档案：install.md §1 版本 / 路径档案（与跨平台对照相关的历史事实）
+# - `rustc` / `cargo` 1.100.0，`~/.cargo/bin/`（rustup），stable-x86_64-unknown-linux-gnu。
+# - `go` 1.26.7，`/usr/bin/go`，GOPATH `/data/mm64/cheffwang/go`。
+# - `ya`（残留，已清理）26.5.6：`cargo install yazi-cli` 产物；曾遮蔽新版，2026-11-17 已 mv 备份为 `~/.cargo/bin/ya.cargo-26.5.6.bak`，`~/.cargo/bin` 下不再有可执行的 `ya`。
+# - `yazi-build`（残留，已清理）26.9.1：镜像路径下 bootstrap 被跳过，实为空壳（`--version` 报 `unknown task`），2026-11-17 已 mv 备份为 `~/.cargo/bin/yazi-build.empty.bak`。
+#
+# 原始档案：install.md §8.5 跨平台备注（macOS 目前只有占位 README）
+# - macOS：`brew install lazygit fzf helix ripgrep`（helix 官方包在 macOS 可直接用）
+# - 其他 Linux（glibc ≥ 2.34）：helix 官方包可直接用，无需源码编译
+# - Windows：`scoop install lazygit fzf helix`；tmux 无（用 Windows Terminal 多 pane）
+# - 插件（git.yazi / vcs-files.yazi）与全部 TOML 配置跨平台零改动

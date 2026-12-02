@@ -25,19 +25,27 @@ line-number = "relative"
 true-color = true
 # 鼠标选择即进入 select 模式，贴合“选中某一段复制粘贴”的诉求
 mouse = true
-# 系统剪贴板方案（ssh 远程场景）：
+# 系统剪贴板方案（ssh 远程场景，仅 Linux/SSH 验证）：
+# 配套脚本 clip-provider.sh（同目录，部署到 ~/.config/helix/clip-provider.sh，需 chmod +x）。
 # - 服务器无图形会话，helix 自动检测到 "tmux" provider，但本机 tmux 仅 2.7，
-#   不支持 helix 所用的 `tmux load-buffer -w`，导致 yank 从未真正写进剪贴板
-#   （这就是 yank 后外部粘贴得到旧内容的根因）。
-# - 改用自定义 provider：yank 时同时 1) 发 OSC 52 转义序列（经 ssh 由本地终端
-#   写入本地系统剪贴板，需终端支持 OSC 52）2) 写入 tmux buffer；paste 时读 tmux buffer。
-#   在 tmux 内（set-clipboard external）OSC 52 会被透传到本地终端。
+#   不支持 helix 所用的 `tmux load-buffer -w`，导致 yank 从未真正写进剪贴板。
+# - 改用自定义 provider（脚本 clip-provider.sh），两条链路：
+#   非 tmux：脚本沿父进程链探测 hx 的 pty（hx 子进程无控制终端，/dev/tty 打不开），
+#     直接向该 pty 写 OSC 52，由客户端终端（VSCode/CodeBuddy xterm.js 等，需支持 OSC 52）写入本地剪贴板。
+#   tmux 内：本机 tmux 2.7 不转发 pane 的 OSC 52（set-clipboard=external 直接吞掉，
+#     =on 也只存 buffer 不转发外层），脚本改为写 tmux buffer（供 helix 内 p 粘贴）
+#     并直接写 tmux client 的 tty 绕过 tmux。
+# - OSC 52 写入只在终端获得焦点时生效，复制后直接去目标 app 粘贴，
+#   中途别聚焦其他终端标签，否则其缓存写入会覆盖剪贴板。
+# - Win11 虽链接同一份 config.toml，但该链路依赖 tmux / /dev/pts / flock，未适配；
+#   Win11 请使用 Helix 原生剪贴板，不要依赖此 provider。
 [editor.clipboard-provider.custom]
 # 注意两个键的语义与直觉相反（官方示例 yank=cat / paste=tee）：
 #   yank  = hx 读剪贴板时执行（stdout 作为剪贴板内容）→ 读 tmux buffer
-#   paste = hx 写剪贴板时执行（内容经 stdin 传入）→ 发 OSC 52 + 写 tmux buffer
+#   paste = hx 写剪贴板时执行（内容经 stdin 传入）→ 脚本发 OSC 52 + 写 tmux buffer
 yank = { command = "tmux", args = ["show-buffer"] }
-paste = { command = "sh", args = ["-c", 'c=$(cat); [ -n "$TMUX" ] && printf %s "$c" | tmux load-buffer -; printf "\033]52;c;%s\033\\" "$(printf %s "$c" | base64 -w 0)" > /dev/tty 2>/dev/null; true'] }
+# 用 sh -c 才能展开 ~（helix 不会展开参数里的波浪号）
+paste = { command = "sh", args = ["-c", "~/.config/helix/clip-provider.sh"] }
 
 [editor.cursor-shape]
 insert = "bar"

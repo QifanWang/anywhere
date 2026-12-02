@@ -46,6 +46,8 @@ for name in glow yazi helix; do
   p="$CONFIG_HOME/$name"
   if [ -e "$p" ]; then pass "config/$name" "$p"; else fail "config/$name" "缺失: $p"; fi
 done
+clip="$CONFIG_HOME/helix/clip-provider.sh"
+if [ -x "$clip" ]; then pass "helix clip-provider" "$clip"; else fail "helix clip-provider" "缺失或不可执行: $clip"; fi
 if command -v tmux >/dev/null 2>&1; then
   tmux_major="$(tmux -V 2>/dev/null | awk '{print $2}' | cut -d. -f1)"
   if [ "${tmux_major:-0}" -ge 3 ]; then p="$CONFIG_HOME/tmux"; else p="$HOME/.tmux.conf"; fi

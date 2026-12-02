@@ -43,3 +43,14 @@ eza -l --sort=date --reverse
 ```
 
 > 预览插件在非 TTY 场景必须显式加 `--color=always`，否则 eza 自动关闭颜色。
+
+---
+
+## 原始速查（andy-tui-helper 档案，逐字收录外层 cheat-sheet.md 的 eza 段）
+
+```bash
+eza -la --git --header                       # 带 git 状态的详细列表
+eza --tree --level=2 --git-ignore            # 两层目录树
+eza -la --sort=modified                      # 最近改动
+eza -la --git --group --header --time-style=long-iso
+```
