@@ -5,6 +5,7 @@ platforms:
   win11:
     tools:
       rmux:       { role: 终端复用, version: 0.10.0, config: config/rmux/rmux.conf }
+      zellij:     { role: 终端复用（试点）, version: 0.46.1, config: config/zellij/config.kdl }
       eza:        { role: 目录列表, version: 0.23.5, config: config/eza/aliases.ps1 }
       glow:       { role: Markdown 阅读与预览, version: 3.0.0, config: config/glow/glow.yml }
       yazi:       { role: 文件管理与预览, version: 26.9.1, config: config/yazi/ }
@@ -32,6 +33,10 @@ functions:
     win11: rmux
     linux: tmux
     note: 前缀键均为 C-b；RMUX 原生 ConPTY，tmux 为系统 2.7
+  - role: 终端复用（Windows 试点）
+    win11: zellij（与 rmux 并存）
+    linux: 未切换
+    note: v0.46.1 经 winget Zellij.Zellij 安装；默认模式键位，剪贴板 OSC 52 链路待验证
   - role: 目录列表
     win11: eza
     linux: eza

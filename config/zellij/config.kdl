@@ -1,0 +1,14 @@
+// zellij - private config
+// 试点范围: Windows 11（RMUX 保留，Linux 仍用 tmux）
+// 版本基线: v0.46.1（2026-11-24 最新稳定版；winget Zellij.Zellij）
+// 配置查找: %XDG_CONFIG_HOME%\zellij\config.kdl 或 %APPDATA%\zellij\config.kdl
+//           由 scripts/win11/bootstrap.ps1 把 config/zellij/ 链接到这两处。
+// 键位保持 default preset（Ctrl-p / Ctrl-t / Ctrl-o / Ctrl-s / Ctrl-d），
+// 不模拟 tmux 的 C-b 前缀；详细键位见 docs/cheatsheet/zellij.md。
+// 剪贴板暂用 zellij 默认 OSC 52 链路；helix / yazi 现有的 tmux 绕行代码
+// 在 Linux 切换前不动，试点期重点验证 Windows Terminal 下的复制粘贴。
+
+mouse_mode true
+copy_on_select true
+scroll_buffer_size 50000
+theme "catppuccin-mocha"

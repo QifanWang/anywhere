@@ -333,6 +333,7 @@ $linkMap = @(
     @{ Source = "glow";       Xdg = "glow";       AppData = "glow" },
     @{ Source = "helix";      Xdg = "helix";      AppData = "helix" },
     @{ Source = "rmux";       Xdg = "rmux";       AppData = "rmux" },
+    @{ Source = "zellij";     Xdg = "zellij";     AppData = "zellij" },
     @{ Source = "yazi";       Xdg = "yazi";       AppData = "yazi\config" },
     @{ Source = "oh-my-posh"; Xdg = "oh-my-posh"; AppData = "oh-my-posh" }
 )
@@ -370,6 +371,7 @@ Write-Host "`n==> Checking PATH"
 Refresh-ProcessPath
 $tools = @(
     @{ Name = "rmux";       WingetId = "Helvesec.RMUX" },
+    @{ Name = "zellij";     WingetId = "Zellij.Zellij" },
     @{ Name = "eza";        WingetId = "eza-community.eza" },
     @{ Name = "glow";       WingetId = "charmbracelet.glow" },
     @{ Name = "yazi";       WingetId = "sxyazi.yazi" },

@@ -2,7 +2,7 @@
 
 ## 1. 前置说明
 
-平台工具链文档：`docs/win11-toolchain.md`。跨平台工具/功能对照见 [toolchain.yaml](toolchain.yaml)，命令速查见 `cheatsheet/`，其中 RMUX 见 `cheatsheet/rmux.md`。
+平台工具链文档：`docs/win11-toolchain.md`。跨平台工具/功能对照见 [toolchain.yaml](toolchain.yaml)，命令速查见 `cheatsheet/`，其中 RMUX 见 `cheatsheet/rmux.md`，Windows 端 zellij 试点见 `cheatsheet/zellij.md`。
 
 | 项 | 值 |
 | --- | --- |
@@ -29,6 +29,7 @@
 | oh-my-posh | 提示符 | `JanDeDobbeleer.OhMyPosh` | `../config/oh-my-posh/anywhere.omp.json` | 主题与 yazi 同为 Catppuccin 风格；需要 Nerd Font |
 | zoxide | 目录跳转 | `ajeetdsouza.zoxide` | `../config/shell/profile.ps1` | `z <关键词>` 直达，`zi` 交互选择（复用 fzf）；接管 `cd` |
 | RMUX | 终端复用、会话保持 | `Helvesec.RMUX` | `../config/rmux/rmux.conf` | 原生 ConPTY；命令见 `cheatsheet/rmux.md` |
+| zellij（试点） | 终端复用、会话保持 | `Zellij.Zellij` | `../config/zellij/config.kdl` | v0.46.1 基线；与 RMUX 并存，默认模式键位见 `cheatsheet/zellij.md` |
 | eza | 目录列表 | `eza-community.eza` | `../config/eza/aliases.ps1` | 旧 ID `eza.eza` 不存在；别名见 §3.2 |
 | glow | Markdown 阅读 / 预览 | `charmbracelet.glow` | `../config/glow/glow.yml` | v3；非 TTY 走 stdin |
 | yazi | 文件管理、预览 | `sxyazi.yazi` | `../config/yazi/` | `g f` / `g i` / `g v` 为 Unix 专用；markdown 的 `o` 精读走 `scripts/glow.ps1 -Pager` 全屏分页（`q` 回 yazi）；依赖 `file` 做 MIME 检测，见下一行 |
@@ -46,6 +47,7 @@
 - PSReadLine 随 PowerShell 7 分发，不通过 winget 安装，也不纳入 winget 清单。两个增强模块 CompletionPredictor（补全预测）与 PSFzf（Ctrl+R 模糊历史搜索）从 PSGallery 安装，由 `install.ps1` 的 Shell integration 段经 `Install-Module -Scope CurrentUser` 装上；已安装时会跳过，升级用 `Update-Module`。`PredictionSource` 默认是 `None`，预测实际由 `profile.ps1` 设置，并非「2.2.6+ 默认开启」。
 - `ListView` 下按 `F2` 可在列表/行内视图间切换，`F4` 显示完整 tooltip；上下键在前缀历史搜索与预测列表导航间共用。`Ctrl+R` 由 PSFzf 接管为 fzf 模糊搜索；插件或 fzf 缺失时自动退回内置行为（历史预测 / 内置反向搜索），不会让 shell 启动失败。
 - RMUX 配置查找顺序：`%XDG_CONFIG_HOME%\rmux\rmux.conf` → `%USERPROFILE%\.rmux.conf` → `%APPDATA%\rmux\rmux.conf` → `%RMUX_CONFIG_FILE%`。本仓库提供原生 `rmux.conf`，不会回退到 `tmux.conf`。
+- zellij 试点：配置查找 `%XDG_CONFIG_HOME%\zellij\config.kdl`（bootstrap 同时链接 `%APPDATA%\zellij`）。试点期保留 RMUX 与 helix / yazi 现有的 tmux 剪贴板绕行代码，先验证 zellij 默认 OSC 52 链路在 Windows Terminal 下能否写入本机剪贴板。
 - yazi 的 `g f`（fd 平铺视图）/ `g i`（lazygit）/ `g v`（vcs-files 变更文件）三项工作流增强已开放到全平台，依赖 fd / lazygit / git + vcs-files.yazi 插件在 win11 上已齐备；`z` 模糊搜索依赖 fzf 二进制，候选源由 `profile.ps1` 中的 `FZF_DEFAULT_COMMAND` 指定为 fd（对齐 Unix 的 `env.sh`）。
 - yazi 依赖 `file(1)` 判定 MIME（进而决定 opener / previewer），这是它的唯一必需前置依赖，但**不在 winget 清单里**：Windows 上用 Git for Windows 自带的 `usr\bin\file.exe`，需通过 `YAZI_FILE_ONE` 告诉 yazi 路径（原生 yazi 进程看不到 Git Bash 的 PATH）。`bootstrap.ps1` 会自动定位并持久化设置，`verify.ps1` 会检查；已有有效值则保留。官方不推荐 scoop / choco 版的 `file`（Unicode 文件名与部分参数支持有缺陷）。
 - markdown 的 `o` 精读与光标预览在 win11 走 `config/yazi/scripts/glow.ps1`（由 `pwsh` 调用，不依赖 sh / sed / less）：预览用默认输出模式供 yazi 读取，`o` 用 `-Pager` 全屏分页（`space/f` 下一页、`b` 上一页、`j/k` 单行、`q` 退出），对应 Unix 的 `less -R`。脚本显式固定 UTF-8，避免从 `cmd /C` 启动时中文乱码。hx opener 已取消平台限制；该脚本随整个 `config/yazi/` 目录一起链接。
@@ -76,7 +78,7 @@
 .\scripts\win11\install.ps1 -Yes   # 跳过确认提示
 ```
 
-脚本可重复运行：已安装的包会自动检查升级；若已是最新版（winget 返回 `0x8A15002B`），视为成功而不是失败。`install.ps1` 只检查 winget 是否存在，镜像源由 `prepare.ps1` 负责；它安装在 §2 列出的全部 winget 工具（含 helix、fd、fzf、lazygit、zoxide、oh-my-posh），但不安装字体、`file` 与 PSReadLine（PowerShell 7 内置）。`file` 来自 Git for Windows，路径由 `bootstrap.ps1` 配置，见下。
+脚本可重复运行：已安装的包会自动检查升级；若已是最新版（winget 返回 `0x8A15002B`），视为成功而不是失败。`install.ps1` 只检查 winget 是否存在，镜像源由 `prepare.ps1` 负责；它安装在 §2 列出的全部 winget 工具（含 helix、fd、fzf、lazygit、zoxide、oh-my-posh 与试点 zellij），但不安装字体、`file` 与 PSReadLine（PowerShell 7 内置）。`file` 来自 Git for Windows，路径由 `bootstrap.ps1` 配置，见下。
 
 同一脚本末尾还会经 PSGallery 安装两个 PSReadLine 增强模块（PSGallery 是例外，不纳入 winget）：
 
@@ -88,6 +90,10 @@ Install-Module -Name PSFzf              -Scope CurrentUser -Force -Repository PS
 已安装则跳过；手动安装/升级用上面的命令或 `Update-Module CompletionPredictor, PSFzf`。PSGallery 走 HTTPS，若下载受限需在当前会话设置与 §3.1 相同的代理环境变量（或先运行 `prepare.ps1` 以继承代理）。`CompletionPredictor` 要求 PowerShell 7.2+ 与 PSReadLine 2.2.2+；`PSFzf` 依赖 winget 装的 `fzf` 在 PATH 中。
 
 若从 GitHub Release 手动解压 RMUX，必须保持 `rmux.exe`、`rmux-daemon.exe` 与 `libexec/rmux/rmux.exe` 的相对结构，并把包根目录加入 `PATH`；只复制外层 `rmux.exe` 不算完整安装。排查 CLI 兼容问题可设置 `$env:RMUX_DISABLE_TINY_CLI = 1`。
+
+**zellij 试点（与 RMUX 并存）**
+
+`install.ps1` 经 winget `Zellij.Zellij` 安装 zellij，基线版本为 v0.46.1（2026-11-24 最新稳定版）；重复运行脚本时 winget 会升级到当时可用版本。配置由 `bootstrap.ps1` 链接，`verify.ps1` 检查命令、版本与 `config.kdl` 是否存在。试点期不卸载 RMUX，也不改 helix / yazi 的 tmux 剪贴板代码。
 
 **快速新建命名 window**
 
@@ -102,6 +108,19 @@ Install-Module -Name PSFzf              -Scope CurrentUser -Force -Repository PS
 
 脚本用 `new-window -d -P -F '#{window_id}' -t <当前session> -n <name>` 建窗并取回 window id，分屏后 `select-window` 把它设为 active window——这样默认路径当前客户端直接停在新 window；`-NewTerminalWindow` 时新开的终端窗口 attach 后也落在它上面。需要终端复用器基础键位见 `cheatsheet/rmux.md`。
 
+**试点：快速新建 zellij tab**
+
+`start-zellij.ps1` 在**当前 zellij 会话内**新建命名 tab、左右分屏（左 shell + 右 yazi）并切到该 tab；靠 `ZELLIJ` / `ZELLIJ_SESSION_NAME` 环境变量判断会话。它用 `zellij action new-tab` / `new-pane` 返回的 ID 定位，不受 tab 索引漂移影响。
+
+```powershell
+.\scripts\win11\start-zellij.ps1
+.\scripts\win11\start-zellij.ps1 -Name work
+.\scripts\win11\start-zellij.ps1 -Name demo -Directory D:\proj
+.\scripts\win11\start-zellij.ps1 -Name demo -NewTerminalWindow   # 另开 Windows Terminal 接入
+```
+
+键位与 CLI 对照见 `cheatsheet/zellij.md`。
+
 **配置链接**
 
 在仓库根目录运行：
@@ -113,7 +132,7 @@ Install-Module -Name PSFzf              -Scope CurrentUser -Force -Repository PS
 脚本会：
 
 - 从注册表刷新会话 PATH，缺失时定位 winget 包目录并写入用户 PATH
-- 把 `../config/eza/`、`../config/glow/`、`../config/helix/`、`../config/rmux/`、`../config/yazi/`、`../config/oh-my-posh/` 链接到 XDG 路径与 `%APPDATA%` 对应目录（yazi 为 `%APPDATA%\yazi\config`）
+- 把 `../config/eza/`、`../config/glow/`、`../config/helix/`、`../config/rmux/`、`../config/zellij/`、`../config/yazi/`、`../config/oh-my-posh/` 链接到 XDG 路径与 `%APPDATA%` 对应目录（yazi 为 `%APPDATA%\yazi\config`）
 - 把 `../config/shell/profile.ps1` 链接为 XDG 下 `shell/profile.ps1`（**单文件链接**），其余 `config/shell/*` 不链接
 - `../config/tmux/` 与 `../config/shell/env.sh` 只用于其他平台，Windows 不链接
 - 设置持久化的 `XDG_CONFIG_HOME`（默认 `$HOME\.config`）并同步当前会话
@@ -141,11 +160,12 @@ Install-Module -Name PSFzf              -Scope CurrentUser -Force -Repository PS
 
 ```powershell
 $repo = (Get-Location).Path
-New-Item -ItemType Directory -Force "$HOME\.config\eza","$HOME\.config\glow","$HOME\.config\helix","$HOME\.config\rmux","$HOME\.config\yazi","$HOME\.config\oh-my-posh","$HOME\.config\shell" | Out-Null
+New-Item -ItemType Directory -Force "$HOME\.config\eza","$HOME\.config\glow","$HOME\.config\helix","$HOME\.config\rmux","$HOME\.config\zellij","$HOME\.config\yazi","$HOME\.config\oh-my-posh","$HOME\.config\shell" | Out-Null
 Copy-Item "$repo\config\eza\aliases.ps1"        "$HOME\.config\eza\aliases.ps1" -Force
 Copy-Item "$repo\config\glow\glow.yml"          "$HOME\.config\glow\glow.yml" -Force
 Copy-Item "$repo\config\helix\config.toml"      "$HOME\.config\helix\config.toml" -Force
 Copy-Item "$repo\config\rmux\rmux.conf"         "$HOME\.config\rmux\rmux.conf" -Force
+Copy-Item "$repo\config\zellij\config.kdl"      "$HOME\.config\zellij\config.kdl" -Force
 Copy-Item "$repo\config\yazi\*.toml"            "$HOME\.config\yazi\" -Force
 Copy-Item "$repo\config\oh-my-posh\*.json"      "$HOME\.config\oh-my-posh\" -Force
 Copy-Item "$repo\config\shell\profile.ps1"      "$HOME\.config\shell\profile.ps1" -Force
@@ -161,11 +181,12 @@ Copy-Item "$repo\config\shell\profile.ps1"      "$HOME\.config\shell\profile.ps1
 .\scripts\win11\verify.ps1
 ```
 
-脚本检查 PowerShell 版本、命令与版本、`rmux` 键位、`ll` 别名、`$PROFILE` 中 `profile.ps1` 的加载行、PSReadLine / zoxide / oh-my-posh 的初始化状态与配置链接目录，以及 `y` / `yg` / `gw` wrapper、`YAZI_FILE_ONE` 是否已定义（仅在对应工具已安装时检查）。新增的 PSReadLine 检查包括 `CompletionPredictor` / `PSFzf` 是否已加载、`PredictionSource` 是否为 `HistoryAndPlugin`、`PredictionViewStyle` 是否为 `ListView`、`Ctrl+R` 是否交给 PSFzf。逐项列出 PASS / FAIL；有失败项时退出码为 1。
+脚本检查 PowerShell 版本、命令与版本（含 `zellij --version`）、`rmux` 键位、`ll` 别名、`$PROFILE` 中 `profile.ps1` 的加载行、PSReadLine / zoxide / oh-my-posh 的初始化状态与配置链接目录（含 `config/zellij/config.kdl`），以及 `y` / `yg` / `gw` wrapper、`YAZI_FILE_ONE` 是否已定义（仅在对应工具已安装时检查）。新增的 PSReadLine 检查包括 `CompletionPredictor` / `PSFzf` 是否已加载、`PredictionSource` 是否为 `HistoryAndPlugin`、`PredictionViewStyle` 是否为 `ListView`、`Ctrl+R` 是否交给 PSFzf。逐项列出 PASS / FAIL；有失败项时退出码为 1。
 
 脚本无法覆盖的交互项，手动确认：
 
 - `rmux` 启动后按 `C-b ?` 查看键位；鼠标默认为 `on`（滚轮滚动各面板历史、拖拽调整分屏），按 `C-b T` 可临时切回终端原生选择。开多个 panel 后用滚轮或 `C-b PPage` 进入复制模式滚动历史，详见 `cheatsheet/rmux.md`。
+- `zellij` 启动后按 `Ctrl+p` / `Ctrl+t` / `Ctrl+o` 分别进入 pane / tab / scroll 模式；运行 `.\scripts\win11\start-zellij.ps1` 应出现左 shell + 右 yazi 的命名 tab。重点在 yazi 里按 `c` 复制路径、在 helix 里 `y`/`p`，确认能写入 Windows 本机剪贴板（试点待验证项）。键位见 `cheatsheet/zellij.md`。
 - `yazi` 启动后按 `~` 查看帮助，确认图标正常（Nerd Font 生效）；提示符应显示 oh-my-posh 的 git 分支与路径。
 - 在 yazi 里按 `g f` 应进入 fd 平铺视图（最多 3 层）；按 `g v` 应进入 vcs:// 虚拟视图列出 Git 变更文件；按 `g i` 应以前台方式拉起 lazygit（`q` 退回 yazi）。
 - `glow README.md` 应以渲染后的 Markdown 输出；在 yazi 里把光标移到 `.md` 文件，预览 pane 应显示 glow 渲染结果；按 `o` 应进入**全屏分页**的精读界面（底部有 `-- More --` 提示），`space` 翻页、`q` 退出回到 yazi，而不是把文本直接打印到终端。
@@ -193,6 +214,7 @@ Copy-Item "$repo\config\shell\profile.ps1"      "$HOME\.config\shell\profile.ps1
 14. **`g f` / `g i` / `g v` 在 win11 无反应**：确认 `keymap.toml` 中三条已去掉 `for = "unix"`（bootstrap 链接整个 `config/yazi/`，改后需重跑一次；已在 yazi 中则重开）。`g i` 需 lazygit 在 PATH，`g f` 需 fd，`g v` 需 git + `plugins/vcs-files.yazi`。`g i` 若报 shell 相关错误，把 `run` 改为 `shell --block cmd /c lazygit` 重试。
 15. **rmux 多 panel 无法滚轮 / 上下键滚动**：本仓库 `rmux.conf` 已默认 `mouse on`，确认运行中的 server 已加载配置（`rmux show-options -g mouse` 应为 `on`；刚改配置可用 `C-b r` 重载）。滚轮需在目标面板上操作；键盘滚动须按 `C-b PPage` 或 `C-b [` 进入复制模式后用 `↑/↓`/`j/k`/`PgUp/PgDn`，普通模式的裸 `↑/↓` 是 shell 命令历史、`C-b ↑/↓` 是切换面板。若想恢复终端原生双击选词，按 `C-b T` 关掉鼠标（再按一次切回）。
 16. **按 `y` 进入 yazi 总是固定目录、不是当前 `cd` 的目录**：PowerShell 的 `cd` 不改进程原生 cwd，原生 yazi 继承的是 shell 启动目录。`profile.ps1` 的 `y` / `yg` wrapper 已把当前 PS location 作为 ENTRY 显式传给 yazi；若仍复现，确认已重开终端加载最新 profile，或检查是否用了不带修复的旧配置。详见 `cheatsheet/powershell.md`。
+17. **zellij 复制不到本机剪贴板**：试点期 `config/zellij/config.kdl` 只用默认 OSC 52（`copy_on_select true`），需确认 Windows Terminal 版本支持 OSC 52（≥1.18）。若 yazi `c` / helix `y` 仍无效果，可在 `config.kdl` 顶层加 Windows 专用 `copy_command`（例如调用 PowerShell `Set-Clipboard`），但那会让配置失去跨平台通用性，应放到平台变体文件里再评估。
 
 ## 原始档案：install.md §8.5 跨平台备注（Windows 相关）
 

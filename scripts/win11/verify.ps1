@@ -1,5 +1,5 @@
 # 3.2 验证：在新开的 PowerShell 7 中运行，确认工具链已全部就绪并加载配置
-# 只做非交互式检查；rmux / yazi / glow 的交互项见 docs/win11-toolchain.md
+# 只做非交互式检查；rmux / zellij / yazi / glow 的交互项见 docs/win11-toolchain.md
 
 [CmdletBinding()]
 param()
@@ -33,7 +33,7 @@ if ($PSVersionTable.PSVersion.Major -eq 7) {
 }
 
 Write-Host "`n==> Commands"
-foreach ($name in @("winget", "wt", "rmux", "eza", "glow", "yazi", "hx", "fd", "fzf", "lazygit", "zoxide", "oh-my-posh")) {
+foreach ($name in @("winget", "wt", "rmux", "zellij", "eza", "glow", "yazi", "hx", "fd", "fzf", "lazygit", "zoxide", "oh-my-posh")) {
     if (Get-Command $name -ErrorAction SilentlyContinue) {
         Add-Result $name $true
     } else {
@@ -44,6 +44,7 @@ foreach ($name in @("winget", "wt", "rmux", "eza", "glow", "yazi", "hx", "fd", "
 Write-Host "`n==> Versions"
 $tools = @(
     @{ Name = "rmux";       Args = @("-V") },
+    @{ Name = "zellij";     Args = @("--version") },
     @{ Name = "eza";        Args = @("--version") },
     @{ Name = "glow";       Args = @("--version") },
     @{ Name = "yazi";       Args = @("--version") },
@@ -186,13 +187,19 @@ if ($fileOne -and (Test-Path -LiteralPath $fileOne -PathType Leaf)) {
 Write-Host "`n==> Configs"
 $configHome = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME ".config" }
 Add-Result "XDG_CONFIG_HOME" $true $configHome
-foreach ($name in @("eza", "glow", "helix", "rmux", "yazi", "oh-my-posh")) {
+foreach ($name in @("eza", "glow", "helix", "rmux", "zellij", "yazi", "oh-my-posh")) {
     $path = Join-Path $configHome $name
     if (Test-Path -LiteralPath $path) {
         Add-Result "config/$name" $true
     } else {
         Add-Result "config/$name" $false "缺失: $path"
     }
+}
+$zellijConfig = Join-Path $configHome "zellij\config.kdl"
+if (Test-Path -LiteralPath $zellijConfig -PathType Leaf) {
+    Add-Result "config/zellij/config.kdl" $true
+} else {
+    Add-Result "config/zellij/config.kdl" $false "缺失: $zellijConfig"
 }
 $profileFile = Join-Path $configHome "shell\profile.ps1"
 if (Test-Path -LiteralPath $profileFile) {

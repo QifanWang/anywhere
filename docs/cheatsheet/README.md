@@ -4,6 +4,7 @@
 | --- | --- |
 | RMUX | `rmux.md` |
 | tmux | `tmux.md` |
+| Zellij（Windows 试点） | `zellij.md` |
 | eza | `eza.md` |
 | glow | `glow.md` |
 | yazi | `yazi.md` |

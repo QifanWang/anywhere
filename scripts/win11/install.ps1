@@ -49,6 +49,7 @@ Write-Host ("  winget {0}" -f ((& winget --version) -join " "))
 
 $plan = @(
     @{ Label = "rmux";       Winget = "Helvesec.RMUX" },
+    @{ Label = "zellij";     Winget = "Zellij.Zellij" },   # Windows 试点；基线版本 v0.46.1
     @{ Label = "eza";        Winget = "eza-community.eza" },
     @{ Label = "glow";       Winget = "charmbracelet.glow" },
     @{ Label = "yazi";       Winget = "sxyazi.yazi" },
@@ -77,7 +78,8 @@ foreach ($item in $plan) {
 }
 
 Write-Host "`n==> Multiplexer"
-Write-Host "  win11 使用 RMUX（原生 ConPTY，无需 WSL）；tmux 仅保留给其他平台"
+Write-Host "  win11 试点：RMUX 保留，新增 zellij（winget Zellij.Zellij，基线 v0.46.1）"
+Write-Host "  tmux 仅保留给其他平台；zellij 键位与剪贴板链路暂未切换"
 
 Write-Host "`n==> Shell integration (PSReadLine)"
 $psrl = Get-Module -ListAvailable PSReadLine | Select-Object -First 1
@@ -112,7 +114,7 @@ foreach ($item in @(
 }
 
 Write-Host "`n==> Verification"
-foreach ($name in @("rmux", "eza", "glow", "yazi", "hx", "fd", "fzf", "lazygit", "zoxide", "oh-my-posh")) {
+foreach ($name in @("rmux", "zellij", "eza", "glow", "yazi", "hx", "fd", "fzf", "lazygit", "zoxide", "oh-my-posh")) {
     $cmd = Get-Command $name -ErrorAction SilentlyContinue
     if ($cmd) {
         Write-Host ("  {0}: OK" -f $name)
