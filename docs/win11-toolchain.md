@@ -29,7 +29,7 @@
 | oh-my-posh | 提示符 | `JanDeDobbeleer.OhMyPosh` | `../config/oh-my-posh/anywhere.omp.json` | 主题与 yazi 同为 Catppuccin 风格；需要 Nerd Font |
 | zoxide | 目录跳转 | `ajeetdsouza.zoxide` | `../config/shell/profile.ps1` | `z <关键词>` 直达，`zi` 交互选择（复用 fzf）；接管 `cd` |
 | RMUX | 终端复用、会话保持 | `Helvesec.RMUX` | `../config/rmux/rmux.conf` | 原生 ConPTY；命令见 `cheatsheet/rmux.md` |
-| zellij（试点） | 终端复用、会话保持 | `Zellij.Zellij` | `../config/zellij/config.kdl` | v0.46.1 基线；与 RMUX 并存，默认模式键位见 `cheatsheet/zellij.md` |
+| zellij（试点） | 终端复用、会话保持 | `Zellij.Zellij` | `../config/zellij/` | v0.46.1 基线；与 RMUX 并存，自定义 `tmux-style` 预设（Ctrl-b Tmux + 低冲突）见 `cheatsheet/zellij.md` |
 | eza | 目录列表 | `eza-community.eza` | `../config/eza/aliases.ps1` | 旧 ID `eza.eza` 不存在；别名见 §3.2 |
 | glow | Markdown 阅读 / 预览 | `charmbracelet.glow` | `../config/glow/glow.yml` | v3；非 TTY 走 stdin |
 | yazi | 文件管理、预览 | `sxyazi.yazi` | `../config/yazi/` | `g f` / `g i` / `g v` 为 Unix 专用；markdown 的 `o` 精读走 `scripts/glow.ps1 -Pager` 全屏分页（`q` 回 yazi）；依赖 `file` 做 MIME 检测，见下一行 |
@@ -47,7 +47,7 @@
 - PSReadLine 随 PowerShell 7 分发，不通过 winget 安装，也不纳入 winget 清单。两个增强模块 CompletionPredictor（补全预测）与 PSFzf（Ctrl+R 模糊历史搜索）从 PSGallery 安装，由 `install.ps1` 的 Shell integration 段经 `Install-Module -Scope CurrentUser` 装上；已安装时会跳过，升级用 `Update-Module`。`PredictionSource` 默认是 `None`，预测实际由 `profile.ps1` 设置，并非「2.2.6+ 默认开启」。
 - `ListView` 下按 `F2` 可在列表/行内视图间切换，`F4` 显示完整 tooltip；上下键在前缀历史搜索与预测列表导航间共用。`Ctrl+R` 由 PSFzf 接管为 fzf 模糊搜索；插件或 fzf 缺失时自动退回内置行为（历史预测 / 内置反向搜索），不会让 shell 启动失败。
 - RMUX 配置查找顺序：`%XDG_CONFIG_HOME%\rmux\rmux.conf` → `%USERPROFILE%\.rmux.conf` → `%APPDATA%\rmux\rmux.conf` → `%RMUX_CONFIG_FILE%`。本仓库提供原生 `rmux.conf`，不会回退到 `tmux.conf`。
-- zellij 试点：配置查找 `%XDG_CONFIG_HOME%\zellij\config.kdl`（bootstrap 同时链接 `%APPDATA%\zellij`）。试点期保留 RMUX 与 helix / yazi 现有的 tmux 剪贴板绕行代码，先验证 zellij 默认 OSC 52 链路在 Windows Terminal 下能否写入本机剪贴板。
+- zellij 试点：配置查找 `%XDG_CONFIG_HOME%\zellij\config.kdl`（bootstrap 同时链接 `%APPDATA%\zellij`），键位选自定义第三预设 `keybinds/tmux-style.kdl`：默认 locked 透传，`Ctrl b` 进 Tmux 模式，`Ctrl g` 进 Normal。试点期保留 RMUX 与 helix / yazi 现有的 tmux 剪贴板绕行代码，先验证 zellij 默认 OSC 52 链路在 Windows Terminal 下能否写入本机剪贴板。
 - yazi 的 `g f`（fd 平铺视图）/ `g i`（lazygit）/ `g v`（vcs-files 变更文件）三项工作流增强已开放到全平台，依赖 fd / lazygit / git + vcs-files.yazi 插件在 win11 上已齐备；`z` 模糊搜索依赖 fzf 二进制，候选源由 `profile.ps1` 中的 `FZF_DEFAULT_COMMAND` 指定为 fd（对齐 Unix 的 `env.sh`）。
 - yazi 依赖 `file(1)` 判定 MIME（进而决定 opener / previewer），这是它的唯一必需前置依赖，但**不在 winget 清单里**：Windows 上用 Git for Windows 自带的 `usr\bin\file.exe`，需通过 `YAZI_FILE_ONE` 告诉 yazi 路径（原生 yazi 进程看不到 Git Bash 的 PATH）。`bootstrap.ps1` 会自动定位并持久化设置，`verify.ps1` 会检查；已有有效值则保留。官方不推荐 scoop / choco 版的 `file`（Unicode 文件名与部分参数支持有缺陷）。
 - markdown 的 `o` 精读与光标预览在 win11 走 `config/yazi/scripts/glow.ps1`（由 `pwsh` 调用，不依赖 sh / sed / less）：预览用默认输出模式供 yazi 读取，`o` 用 `-Pager` 全屏分页（`space/f` 下一页、`b` 上一页、`j/k` 单行、`q` 退出），对应 Unix 的 `less -R`。脚本显式固定 UTF-8，避免从 `cmd /C` 启动时中文乱码。hx opener 已取消平台限制；该脚本随整个 `config/yazi/` 目录一起链接。
@@ -93,7 +93,7 @@ Install-Module -Name PSFzf              -Scope CurrentUser -Force -Repository PS
 
 **zellij 试点（与 RMUX 并存）**
 
-`install.ps1` 经 winget `Zellij.Zellij` 安装 zellij，基线版本为 v0.46.1（2026-11-24 最新稳定版）；重复运行脚本时 winget 会升级到当时可用版本。配置由 `bootstrap.ps1` 链接，`verify.ps1` 检查命令、版本与 `config.kdl` 是否存在。试点期不卸载 RMUX，也不改 helix / yazi 的 tmux 剪贴板代码。
+`install.ps1` 经 winget `Zellij.Zellij` 安装 zellij，基线版本为 v0.46.1（2026-11-24 最新稳定版）；重复运行脚本时 winget 会升级到当时可用版本。配置由 `bootstrap.ps1` 链接，`verify.ps1` 检查命令、版本、`config.kdl` 与 `keybinds/tmux-style.kdl` 是否存在。键位用自定义第三预设 `tmux-style`：以官方 `unlock-first` 为底稿保留低冲突，再并入官方 `default` 的 Tmux 模式块；动作后回 locked。试点期不卸载 RMUX，也不改 helix / yazi 的 tmux 剪贴板代码。
 
 **快速新建命名 window**
 
@@ -166,6 +166,7 @@ Copy-Item "$repo\config\glow\glow.yml"          "$HOME\.config\glow\glow.yml" -F
 Copy-Item "$repo\config\helix\config.toml"      "$HOME\.config\helix\config.toml" -Force
 Copy-Item "$repo\config\rmux\rmux.conf"         "$HOME\.config\rmux\rmux.conf" -Force
 Copy-Item "$repo\config\zellij\config.kdl"      "$HOME\.config\zellij\config.kdl" -Force
+Copy-Item "$repo\config\zellij\keybinds"        "$HOME\.config\zellij\keybinds" -Recurse -Force
 Copy-Item "$repo\config\yazi\*.toml"            "$HOME\.config\yazi\" -Force
 Copy-Item "$repo\config\oh-my-posh\*.json"      "$HOME\.config\oh-my-posh\" -Force
 Copy-Item "$repo\config\shell\profile.ps1"      "$HOME\.config\shell\profile.ps1" -Force
@@ -181,12 +182,12 @@ Copy-Item "$repo\config\shell\profile.ps1"      "$HOME\.config\shell\profile.ps1
 .\scripts\win11\verify.ps1
 ```
 
-脚本检查 PowerShell 版本、命令与版本（含 `zellij --version`）、`rmux` 键位、`ll` 别名、`$PROFILE` 中 `profile.ps1` 的加载行、PSReadLine / zoxide / oh-my-posh 的初始化状态与配置链接目录（含 `config/zellij/config.kdl`），以及 `y` / `yg` / `gw` wrapper、`YAZI_FILE_ONE` 是否已定义（仅在对应工具已安装时检查）。新增的 PSReadLine 检查包括 `CompletionPredictor` / `PSFzf` 是否已加载、`PredictionSource` 是否为 `HistoryAndPlugin`、`PredictionViewStyle` 是否为 `ListView`、`Ctrl+R` 是否交给 PSFzf。逐项列出 PASS / FAIL；有失败项时退出码为 1。
+脚本检查 PowerShell 版本、命令与版本（含 `zellij --version`）、`rmux` 键位、`ll` 别名、`$PROFILE` 中 `profile.ps1` 的加载行、PSReadLine / zoxide / oh-my-posh 的初始化状态与配置链接目录（含 `config/zellij/config.kdl` 与 `config/zellij/keybinds/tmux-style.kdl`），以及 `y` / `yg` / `gw` wrapper、`YAZI_FILE_ONE` 是否已定义（仅在对应工具已安装时检查）。新增的 PSReadLine 检查包括 `CompletionPredictor` / `PSFzf` 是否已加载、`PredictionSource` 是否为 `HistoryAndPlugin`、`PredictionViewStyle` 是否为 `ListView`、`Ctrl+R` 是否交给 PSFzf。逐项列出 PASS / FAIL；有失败项时退出码为 1。
 
 脚本无法覆盖的交互项，手动确认：
 
 - `rmux` 启动后按 `C-b ?` 查看键位；鼠标默认为 `on`（滚轮滚动各面板历史、拖拽调整分屏），按 `C-b T` 可临时切回终端原生选择。开多个 panel 后用滚轮或 `C-b PPage` 进入复制模式滚动历史，详见 `cheatsheet/rmux.md`。
-- `zellij` 启动后按 `Ctrl+p` / `Ctrl+t` / `Ctrl+o` 分别进入 pane / tab / scroll 模式；运行 `.\scripts\win11\start-zellij.ps1` 应出现左 shell + 右 yazi 的命名 tab。重点在 yazi 里按 `c` 复制路径、在 helix 里 `y`/`p`，确认能写入 Windows 本机剪贴板（试点待验证项）。键位见 `cheatsheet/zellij.md`。
+- `zellij` 启动后默认处于 locked，普通按键应透传给 shell；按 `Ctrl b` 进入 Tmux 模式（`%` 右分屏、`c` 新 tab、`h/j/k/l` 移焦点、`[` 滚动、`d` detach），按 `Ctrl g` 解锁后用单字母进 pane / tab / scroll 模式。运行 `.\scripts\win11\start-zellij.ps1` 应出现左 shell + 右 yazi 的命名 tab。重点在 yazi 里按 `c` 复制路径、在 helix 里 `y`/`p`，确认能写入 Windows 本机剪贴板（试点待验证项）。键位见 `cheatsheet/zellij.md`。
 - `yazi` 启动后按 `~` 查看帮助，确认图标正常（Nerd Font 生效）；提示符应显示 oh-my-posh 的 git 分支与路径。
 - 在 yazi 里按 `g f` 应进入 fd 平铺视图（最多 3 层）；按 `g v` 应进入 vcs:// 虚拟视图列出 Git 变更文件；按 `g i` 应以前台方式拉起 lazygit（`q` 退回 yazi）。
 - `glow README.md` 应以渲染后的 Markdown 输出；在 yazi 里把光标移到 `.md` 文件，预览 pane 应显示 glow 渲染结果；按 `o` 应进入**全屏分页**的精读界面（底部有 `-- More --` 提示），`space` 翻页、`q` 退出回到 yazi，而不是把文本直接打印到终端。

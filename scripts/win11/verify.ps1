@@ -201,6 +201,12 @@ if (Test-Path -LiteralPath $zellijConfig -PathType Leaf) {
 } else {
     Add-Result "config/zellij/config.kdl" $false "缺失: $zellijConfig"
 }
+$zellijPreset = Join-Path $configHome "zellij\keybinds\tmux-style.kdl"
+if (Test-Path -LiteralPath $zellijPreset -PathType Leaf) {
+    Add-Result "config/zellij/keybinds/tmux-style.kdl" $true
+} else {
+    Add-Result "config/zellij/keybinds/tmux-style.kdl" $false "缺失: $zellijPreset"
+}
 $profileFile = Join-Path $configHome "shell\profile.ps1"
 if (Test-Path -LiteralPath $profileFile) {
     Add-Result "config/shell/profile.ps1" $true

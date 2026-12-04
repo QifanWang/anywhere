@@ -3,8 +3,9 @@
 // 版本基线: v0.46.1（2026-11-24 最新稳定版；winget Zellij.Zellij）
 // 配置查找: %XDG_CONFIG_HOME%\zellij\config.kdl 或 %APPDATA%\zellij\config.kdl
 //           由 scripts/win11/bootstrap.ps1 把 config/zellij/ 链接到这两处。
-// 键位保持 default preset（Ctrl-p / Ctrl-t / Ctrl-o / Ctrl-s / Ctrl-d），
-// 不模拟 tmux 的 C-b 前缀；详细键位见 docs/cheatsheet/zellij.md。
+// 键位: 自定义第三预设 tmux-style（低冲突 + Ctrl-b Tmux 手感）。
+//       默认 locked 模式透传按键；Ctrl b 进 Tmux 模式，Ctrl g 进 Normal 后可用单字母模式键。
+//       预设文件 keybinds/tmux-style.kdl 随本目录一起被 bootstrap 链接；详见 docs/cheatsheet/zellij.md。
 // 剪贴板暂用 zellij 默认 OSC 52 链路；helix / yazi 现有的 tmux 绕行代码
 // 在 Linux 切换前不动，试点期重点验证 Windows Terminal 下的复制粘贴。
 
@@ -12,3 +13,7 @@ mouse_mode true
 copy_on_select true
 scroll_buffer_size 50000
 theme "catppuccin-mocha"
+
+keybinds preset="tmux-style" {
+    // 具体绑定在 keybinds/tmux-style.kdl；此处可继续叠加少量覆盖。
+}

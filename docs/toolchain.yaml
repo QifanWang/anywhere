@@ -36,7 +36,7 @@ functions:
   - role: 终端复用（Windows 试点）
     win11: zellij（与 rmux 并存）
     linux: 未切换
-    note: v0.46.1 经 winget Zellij.Zellij 安装；默认模式键位，剪贴板 OSC 52 链路待验证
+    note: v0.46.1 经 winget Zellij.Zellij 安装；自定义 tmux-style 预设（低冲突 + Ctrl-b Tmux），剪贴板 OSC 52 链路待验证
   - role: 目录列表
     win11: eza
     linux: eza
